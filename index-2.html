@@ -14,8 +14,8 @@
 <div class="row"><div><label>Email-ka maamulka</label><input id="adminEmail" type="email" placeholder="admin@example.com"></div><div><label>Password</label><input id="adminPassword" type="password" placeholder="Password-ka maamulka"></div></div>
 <button onclick="adminLogin()">Gal maamulka</button><button class="alt" onclick="adminLogout()">Ka bax</button><p id="authStatus" class="muted">Firebase lama habayn weli.</p>
 <hr><h2>Diyaarinta imtixaanka</h2>
-<div class="row"><div><label>Magaca imtixaanka</label><input id="examTitle" value="Mid-Term Examination"></div><div><label>Exam Code</label><input id="examCode" value="IPS2026"></div></div>
-<div class="row"><div><label>Maadada</label><input id="subject" value="History""Geography""Suugaan"></div><div><label>Muddada (daqiiqo)</label><input id="duration" type="number" min="1" value="50"></div></div>
+<div class="row"><div><label>Magaca imtixaanka</label><input id="examTitle" value="Mid-Term Examination"></div><div><label>Exam Code</label><input id="examCode" value="WSS.F1.2026"></div></div>
+<div class="row"><div><label>Maadada</label><input id="subject" value="History"</div><div><label>Muddada (daqiiqo)</label><input id="duration" type="number" min="1" value="50"></div></div>
 <hr>
 <h2>Ku dar su'aal</h2>
 <label>Nooca su'aasha</label><select id="kind" onchange="toggleKind()"><option value="mcq">MCQ (Doorasho)</option><option value="written">Doorasho run ama Been ah </option>(True or False)</select>
@@ -25,7 +25,7 @@
 <label>Jawaabta saxda ah</label><select id="correct"><option value="A">A</option><option value="B">B</option><option value="C">C</option><option value="D">D</option></select>
 </div>
 <div id="writtenFields" class="hidden">
-<label>Jawaabta saxda ah (Correct Answer)</label><textarea id="writtenCorrect" placeholder="Geli jawaabta saxda ah ee ardayga lala barbar dhigayo"></textarea>
+<label>Jawaabta saxda ah (Correct Answer)</label><trueorfalse id="writtenCorrect" placeholder="Geli jawaabta saxda ah ee ardayga lala barbar dhigayo"></textarea>
 <p class="muted">Jawaabaha waxaa loo barbar dhigaa qoraal ahaan; farqiga xarfo waaweyn/yaryar iyo meelaha bannaan waa la iska indhatiraa.</p>
 </div>
 <label>Dhibcaha su'aasha</label><input id="marks" type="number" min="10" max="10" value="10" readonly><p class="muted">Su’aal kasta = 10 dhibcood. Imtixaanku wuxuu ka kooban yahay 10 su’aalood (100 dhibcood).</p>
