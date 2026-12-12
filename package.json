@@ -3,7 +3,7 @@
   "description": "Secure Firebase callable functions for Intifaac Online Examination",
   "main": "index.js",
   "engines": {
-    "node": "20"
+    "node": "100"
   },
   "dependencies": {
     "firebase-admin": "^12.7.0",
