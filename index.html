@@ -76,9 +76,9 @@ function toggleKind(){let w=$('kind').value==='written';$('mcqFields').classList
 function normalize(s){return String(s||'').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g,' ').trim().replace(/[.,!?;:،؟]/g,'');}
 function addQuestion(){
  let type=$('kind').value,text=$('question').value.trim();
- if(questions.length>=4){$('adminMsg').textContent='Imtixaanku wuxuu qaadanayaa 10 su’aalood oo keliya.';return;}
+ if(questions.length>=10){$('adminMsg').textContent='Imtixaanku wuxuu qaadanayaa 10 su’aalood oo keliya.';return;}
  if(!text){$('adminMsg').textContent='Qor su’aasha.';return;}
- let q={id:Date.now()+Math.random(),type,text,marks:5};
+ let q={id:Date.now()+Math.random(),type,text,marks:10};
  if(type==='mcq'){q.options={A:$('a').value.trim(),B:$('b').value.trim(),C:$('c').value.trim(),D:$('d').value.trim()};q.correct=$('correct').value;if(Object.values(q.options).some(v=>!v)){$('adminMsg').textContent='Buuxi afarta doorasho.';return;}}
  else{q.correctText=$('writtenCorrect').value.trim();if(!q.correctText){$('adminMsg').textContent='Geli jawaabta saxda ah.';return;}}
  questions.push(q);$('question').value='';['a','b','c','d','writtenCorrect'].forEach(x=>$(x).value='');$('adminMsg').textContent='Su’aasha waa lagu daray. Kaydi marka 10 su’aalood dhammaadaan.';renderQuestions();
