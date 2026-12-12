@@ -122,7 +122,7 @@ exports.saveExam = functions.region(REGION).https.onCall(async (data, context) =
   batch.set(PRIVATE_EXAM_DOC, privateData);
   await batch.commit();
 
-  return { ok: true, questionCount: 4, maxScore: 20 };
+  return { ok: true, questionCount: 10, maxScore: 100 };
 });
 
 exports.getExam = functions.region(REGION).https.onCall(async (data, context) => {
@@ -140,7 +140,7 @@ exports.getExam = functions.region(REGION).https.onCall(async (data, context) =>
     title: exam.title,
     subject: exam.subject,
     duration: exam.duration,
-    maxScore: 20,
+    maxScore: 100,
     questions: exam.questions
   };
 });
@@ -152,8 +152,8 @@ exports.gradeExam = functions.region(REGION).https.onCall(async (data, context) 
   const student = data && data.student ? data.student : {};
   const answers = Array.isArray(data && data.answers) ? data.answers : [];
 
-  if (answers.length !== 4) {
-    throw new functions.https.HttpsError("invalid-argument", "Waa in la soo gudbiyaa 4 jawaabood.");
+  if (answers.length !== 10) {
+    throw new functions.https.HttpsError("invalid-argument", "Waa in la soo gudbiyaa 10 jawaabood.");
   }
 
   const snap = await PRIVATE_EXAM_DOC.get();
@@ -176,7 +176,7 @@ exports.gradeExam = functions.region(REGION).https.onCall(async (data, context) 
       correctAnswer = q.correctText;
     }
 
-    const marks = correct ? 5 : 0;
+    const marks = correct ? 10 : 0;
     score += marks;
     return {
       question: q.text,
@@ -194,7 +194,7 @@ exports.gradeExam = functions.region(REGION).https.onCall(async (data, context) 
     exam: exam.title,
     subject: exam.subject,
     score,
-    max: 20,
+    max: 100,
     detail,
     date: new Date().toISOString(),
     createdAt: admin.firestore.FieldValue.serverTimestamp()
@@ -205,7 +205,7 @@ exports.gradeExam = functions.region(REGION).https.onCall(async (data, context) 
   }
 
   await db.collection("results").add(result);
-  return { ok: true, score, max: 20 };
+  return { ok: true, score, max: 100 };
 });
 
 exports.getAdminExam = functions.region(REGION).https.onCall(async (data, context) => {
@@ -227,7 +227,7 @@ exports.getResults = functions.region(REGION).https.onCall(async (data, context)
         exam: d.exam || "",
         subject: d.subject || "",
         score: Number(d.score) || 0,
-        max: 20,
+        max: 100,
         detail: d.detail || [],
         date: d.date || ""
       };
