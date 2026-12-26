@@ -35,6 +35,24 @@
 <button onclick="saveExam()">Kaydi imtixaanka</button>
 <button class="alt" onclick="loadExam()">Dib u akhri kaydka</button>
 <div id="saveMsg" class="muted"></div>
+
+<hr>
+<h2>Dib u fur imtixaanka ardayga</h2>
+
+<label>Lambarka ardayga</label>
+<input id="reopenStudentNo" type="text"
+placeholder="Geli lambarka ardayga">
+
+<label>Exam Code</label>
+<input id="reopenExamCode" type="text"
+placeholder="Geli Exam Code">
+
+<button type="button" onclick="reopenAttempt()">
+Dib ugu fur imtixaanka
+</button>
+
+<p id="reopenMsg" class="muted"></p>
+
 </section>
 <section id="student" class="card hidden">
 <h2>Gelitaanka ardayga</h2>
