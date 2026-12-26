@@ -48,6 +48,23 @@
 <button onclick="saveExam()">Kaydi imtixaanka</button>
 <button class="alt" onclick="loadExam()">Ku fur Exam Code-kan</button> <button class="alt" onclick="newExam()">Imtixaan cusub</button>
 <div id="saveMsg" class="muted"></div>
+
+<hr><h2>Diiwaangelinta ardayda (IPS0001–IPS0050)</h2>
+<p class="muted">Geli magaca iyo fasalka. Lambarka IPS si toos ah ayuu u samaysmayaa. Lambarrada hore 1–7 waa la ilaalinayaa; diiwaangelinta cusub waxay ka bilaabmaysaa IPS0008.</p>
+<div class="row">
+ <div><label>Magaca ardayga</label><input id="newStudentName" placeholder="Magaca oo buuxa"></div>
+ <div><label>Fasalka</label><input id="newStudentClass" placeholder="Tusaale: Grade One"></div>
+</div>
+<button onclick="registerStudent()">Diiwaangeli ardayga</button>
+<button class="alt" onclick="loadStudents()">Dib u cusboonaysii liiska</button>
+<p id="studentAdminMsg" class="muted"></p>
+<h3>Liiska 50-ka lambar</h3>
+<p id="studentCount" class="muted">Weli lama soo akhrin.</p>
+<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
+<thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Lambarka</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Magaca ardayga</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Fasalka</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Xaaladda</th></tr></thead>
+<tbody id="studentRoster"><tr><td colspan="4">Riix dib u cusboonaysii.</td></tr></tbody>
+</table></div>
+
 <hr><h2>Dib u fur imtixaanka ardayga</h2>
 <div class="row"><div><label>Lambarka ardayga</label><input id="reopenStudentNo" placeholder="IPS0001"></div><div><label>Exam Code</label><input id="reopenExamCode" placeholder="WSS.F1.2026"></div></div>
 <button class="danger" onclick="reopenAttempt()">Dib ugu fur imtixaanka</button><p id="reopenMsg" class="muted"></p>
@@ -124,7 +141,7 @@ const call = name => async payload => {
   return { data: result };
 };
 async function ensureStudentAuth(){if(!configured)throw new Error('Firebase config lama gelin.');if(!auth.currentUser)await auth.signInAnonymously();currentUser=auth.currentUser;}
-async function adminLogin(){try{if(!configured)throw new Error('Marka hore geli Firebase config.');await auth.signInWithEmailAndPassword($('adminEmail').value.trim(),$('adminPassword').value);currentUser=auth.currentUser;$('authStatus').textContent='Maamulka si guul leh ayuu u galay.';loadExam();}catch(e){$('authStatus').textContent='Gelitaanka maamulka wuu fashilmay: '+e.message;}}
+async function adminLogin(){try{if(!configured)throw new Error('Marka hore geli Firebase config.');await auth.signInWithEmailAndPassword($('adminEmail').value.trim(),$('adminPassword').value);currentUser=auth.currentUser;$('authStatus').textContent='Maamulka si guul leh ayuu u galay.';loadExam();loadStudents();}catch(e){$('authStatus').textContent='Gelitaanka maamulka wuu fashilmay: '+e.message;}}
 async function adminLogout(){if(auth)await auth.signOut();$('authStatus').textContent='Waad ka baxday.';}
 function show(id){['admin','student','results'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='results')renderResults();}
 function toggleKind(){
@@ -237,6 +254,39 @@ async function submitExam(){
  }
  $('examArea').classList.add('hidden');activeStudent=null;
 }
+
+async function loadStudents(){
+ try{
+  if(!currentUser||currentUser.isAnonymous) throw new Error('Maamulka marka hore ha galo.');
+  const r=await call('listStudents')();
+  const d=r.data||{};
+  const rows=d.students||[];
+  $('studentCount').textContent='Diiwaangashan: '+(d.registeredCount||0)+' / 50 arday.';
+  $('studentRoster').innerHTML=rows.map(s=>{
+    const registered=!!s.name;
+    return `<tr>
+      <td style="padding:7px;border-bottom:1px solid #eee"><b>${esc(s.number)}</b></td>
+      <td style="padding:7px;border-bottom:1px solid #eee">${registered?esc(s.name):'—'}</td>
+      <td style="padding:7px;border-bottom:1px solid #eee">${registered?esc(s.className||''):'—'}</td>
+      <td style="padding:7px;border-bottom:1px solid #eee" class="${registered?'good':'muted'}">${registered?'Diiwaangashan':'Bannaan'}</td>
+    </tr>`;
+  }).join('');
+  $('studentAdminMsg').textContent='Liiska ardayda waa la cusboonaysiiyey.';
+ }catch(e){$('studentAdminMsg').textContent='Liiska lama soo akhrin: '+e.message;}
+}
+async function registerStudent(){
+ try{
+  if(!currentUser||currentUser.isAnonymous) throw new Error('Maamulka marka hore ha galo.');
+  const name=$('newStudentName').value.trim();
+  const className=$('newStudentClass').value.trim();
+  if(!name||!className) throw new Error('Geli magaca ardayga iyo fasalka.');
+  const r=await call('registerStudent')({name,className});
+  $('studentAdminMsg').textContent='Waa la diiwaangeliyey: '+r.data.studentNumber+' — '+r.data.name;
+  $('newStudentName').value='';
+  await loadStudents();
+ }catch(e){$('studentAdminMsg').textContent='Diiwaangelintu way fashilantay: '+e.message;}
+}
+
 async function reopenAttempt(){
  try{
   if(!currentUser||currentUser.isAnonymous) throw new Error('Maamulka marka hore ha galo.');
