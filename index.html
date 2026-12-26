@@ -130,7 +130,90 @@ function renderQuestions(){$('count').textContent=questions.length;$('questionLi
 function removeQ(i){questions.splice(i,1);renderQuestions();}
 async function saveExam(){if(!currentUser||currentUser.isAnonymous){$('saveMsg').textContent='Maamulka marka hore ha galo.';return;}if(questions.length!==10){$('saveMsg').textContent='Waa in ay jiraan 10 su’aalood; hadda '+questions.length+'.';return;}try{await call('saveExam')({title:$('examTitle').value,code:$('examCode').value.trim(),subject:$('subject').value,duration:Number($('duration').value)||30,questions});$('saveMsg').textContent='Waa la kaydiyey Firebase: 10 su’aalood, 100 dhibcood.';}catch(e){$('saveMsg').textContent='Kaydinta Firebase way fashilantay: '+e.message;}}
 async function loadExam(){try{if(!currentUser||currentUser.isAnonymous){$('saveMsg').textContent='Maamulka gal si aad u soo akhrido imtixaanka.';return;}let r=await call('getAdminExam')();let d=r.data;if(!d||!d.questions){$('saveMsg').textContent='Firebase kuma jiro imtixaan kaydsan.';return;}questions=d.questions||[];$('examTitle').value=d.title||'';$('examCode').value=d.code||'';$('subject').value=d.subject||'';$('duration').value=d.duration||30;renderQuestions();$('saveMsg').textContent='Imtixaanka Firebase waa la soo akhriyey: '+questions.length+' su’aalood.';}catch(e){$('saveMsg').textContent='Akhriska Firebase wuu fashilmay: '+e.message;}}
-async function startExam(){try{await ensureStudentAuth();if(!$('studentName').value.trim()){throw new Error('Geli magaca ardayga.');}let r=await call('getExam')({code:$('studentCode').value.trim()});let d=r.data;if(!d||!d.questions?.length)throw new Error('Imtixaankan lama helin. Hubi Exam Code-ka.');examCache=d;activeStudent={name:$('studentName').value.trim(),number:$('studentNo').value.trim(),className:$('studentClass').value.trim(),exam:d};$('examHeading').textContent=d.title+' — Wadarta: 100 dhibcood';$('paper').innerHTML=d.questions.map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.text)} (10 dhibcood)</b>${q.type==='mcq'?Object.entries(q.options).map(([k,v])=>`<label><input style="width:auto" type="radio" name="ans${i}" value="${k}"> ${k}. ${esc(v)}</label>`).join(''):`<textarea id="ans${i}" placeholder="Jawaabtaada"></textarea>`}</div>`).join('');$('examArea').classList.remove('hidden');$('finished').textContent='';$('studentMsg').textContent='';remaining=Math.max(1,Number(d.duration)||30)*60;tick();clearInterval(timerId);timerId=setInterval(tick,1000);}catch(e){$('studentMsg').textContent=e.message;}}
+async function startExam(){
+  try {
+    await ensureStudentAuth();
+
+    const studentName = $('studentName').value.trim();
+    const studentNumber = $('studentNo').value.trim();
+    const examCode = $('studentCode').value.trim();
+
+    if(!studentName){
+      throw new Error('Geli magaca ardayga.');
+    }
+
+    if(!studentNumber){
+      throw new Error('Geli lambarka ardayga.');
+    }
+
+    if(!examCode){
+      throw new Error('Geli Exam Code-ka.');
+    }
+
+    $('studentMsg').textContent = 'Hubinaya xogta ardayga...';
+    $('examArea').classList.add('hidden');
+
+    let r = await call('getExam')({
+      code: examCode,
+      studentNumber: studentNumber
+    });
+
+    let d = r.data;
+
+    if(!d || !d.questions?.length){
+      throw new Error('Imtixaankan lama helin. Hubi Exam Code-ka.');
+    }
+
+    examCache = d;
+
+    activeStudent = {
+      name: studentName,
+      number: studentNumber,
+      className: $('studentClass').value.trim(),
+      exam: d
+    };
+
+    $('examHeading').textContent =
+      d.title + ' — Wadarta: 100 dhibcood';
+
+    $('paper').innerHTML = d.questions.map((q,i)=>
+      `<div class="q">
+        <b>${i+1}. ${esc(q.text)} (10 dhibcood)</b>
+        ${
+          q.type === 'mcq'
+          ? Object.entries(q.options).map(([k,v])=>
+            `<label>
+              <input style="width:auto" type="radio"
+              name="ans${i}" value="${k}">
+              ${k}. ${esc(v)}
+            </label>`
+          ).join('')
+          : `<textarea id="ans${i}"
+          placeholder="Jawaabtaada"></textarea>`
+        }
+      </div>`
+    ).join('');
+
+    $('examArea').classList.remove('hidden');
+    $('finished').textContent = '';
+    $('studentMsg').textContent = '';
+
+    clearInterval(timerId);
+
+    remaining = Math.max(1,Number(d.duration)||30)*60;
+
+    tick();
+
+    timerId = setInterval(tick,1000);
+
+  } catch(e) {
+    activeStudent = null;
+    examCache = null;
+
+    $('examArea').classList.add('hidden');
+    $('studentMsg').textContent = e.message;
+  }
+}
 function tick(){let m=Math.floor(remaining/60),s=remaining%60;$('timer').textContent=`Waqtiga haray: ${m}:${String(s).padStart(2,'0')}`;if(remaining--<=0){clearInterval(timerId);submitExam();}}
 async function submitExam(){if(!activeStudent)return;clearInterval(timerId);let answers=examCache.questions.map((q,i)=>q.type==='mcq'?(document.querySelector(`input[name="ans${i}"]:checked`)||{}).value||'':$('ans'+i)?.value||'');try{let r=await call('gradeExam')({code:$('studentCode').value.trim(),student:{name:activeStudent.name,number:activeStudent.number,className:activeStudent.className},answers});$('finished').innerHTML=`<b class="good">Imtixaanka waa la gudbiyey. Natiijadaada: ${r.data.score}/100. Natiijada Firebase ayaa lagu kaydiyey.</b>`;}catch(e){$('finished').innerHTML=`<b class="bad">Gudbintu way fashilantay: ${esc(e.message)}. Isku day mar kale ama la xiriir maamulka.</b>`;}$('examArea').classList.add('hidden');activeStudent=null;}
 async function renderResults(){try{if(!currentUser||currentUser.isAnonymous){$('resultStatus').textContent='Maamulka gal si aad u aragto natiijooyinka.';return;}let r=await call('getResults')();results=r.data.results||[];$('resultStatus').textContent='Natiijooyinka Firebase: '+results.length;$('resultList').innerHTML=results.length?results.map((r,i)=>`<div class="q">${i+1}. <b>${esc(r.name)}</b> — ${esc(r.className||'')} — <b>${r.score}/100</b><div class="muted">${esc(r.exam||'')} • ${esc(r.date||'')}</div><div class="muted">Lambarka: ${esc(r.number||'—')} • Maado: ${esc(r.subject||'—')}</div><details><summary>Jawaabaha ardayga iyo sixitaanka</summary>${(r.detail||[]).map((d,j)=>`<p><b>${j+1}. ${esc(d.question)}</b><br>Jawaabta ardayga: ${esc(d.answer||'Jawaab ma jiro')}<br>Jawaabta saxda ah: ${esc(d.correctAnswer||'—')}<br><b class="${d.correct?'good':'bad'}">${d.correct?'Sax':'Khalad'}</b> • ${d.marks}/5</p>`).join('')}</details></div>`).join(''):'Weli natiijo lama hayo.';}catch(e){$('resultStatus').textContent='Natiijooyinka lama akhrin: '+e.message;}}
