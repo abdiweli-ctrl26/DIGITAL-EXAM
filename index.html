@@ -240,4 +240,31 @@ function exportBackup(){download(JSON.stringify({results},null,2),'INTIFAAC_Exam
 function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 toggleKind();renderQuestions();
+  async function reopenAttempt(){
+  try {
+    if(!auth.currentUser || auth.currentUser.isAnonymous){
+      throw new Error('Maamulka marka hore ha galo.');
+    }
+
+    const studentNumber = $('reopenStudentNo').value.trim();
+    const examCode = $('reopenExamCode').value.trim();
+
+    if(!studentNumber || !examCode){
+      throw new Error('Geli lambarka ardayga iyo Exam Code-ka.');
+    }
+
+    $('reopenMsg').textContent = 'Waa la hubinayaa...';
+
+    const r = await call('reopenAttempt')({
+      studentNumber,
+      examCode
+    });
+
+    $('reopenMsg').textContent =
+      r.data.message || 'Ardayga dib ayaa loogu furay imtixaanka.';
+
+  } catch(e) {
+    $('reopenMsg').textContent = e.message;
+  }
+}
 </script></body></html>
