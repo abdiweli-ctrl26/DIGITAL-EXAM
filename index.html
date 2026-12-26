@@ -61,8 +61,8 @@
 <h3>Liiska 50-ka lambar</h3>
 <p id="studentCount" class="muted">Weli lama soo akhrin.</p>
 <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse">
-<thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Lambarka</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Magaca ardayga</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Fasalka</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Xaaladda</th></tr></thead>
-<tbody id="studentRoster"><tr><td colspan="4">Riix dib u cusboonaysii.</td></tr></tbody>
+<thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Lambarka</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Magaca ardayga</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Fasalka</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Xaaladda</th><th style="text-align:left;padding:8px;border-bottom:1px solid #ddd">Wax-ka-beddel</th></tr></thead>
+<tbody id="studentRoster"><tr><td colspan="5">Riix dib u cusboonaysii.</td></tr></tbody>
 </table></div>
 
 <hr><h2>Dib u fur imtixaanka ardayga</h2>
@@ -269,11 +269,26 @@ async function loadStudents(){
       <td style="padding:7px;border-bottom:1px solid #eee">${registered?esc(s.name):'—'}</td>
       <td style="padding:7px;border-bottom:1px solid #eee">${registered?esc(s.className||''):'—'}</td>
       <td style="padding:7px;border-bottom:1px solid #eee" class="${registered?'good':'muted'}">${registered?'Diiwaangashan':'Bannaan'}</td>
+      <td style="padding:7px;border-bottom:1px solid #eee">${registered?`<button class="alt" onclick="editStudent('${s.number}','${esc(s.name).replace(/'/g, '&#39;')}','${esc(s.className||'').replace(/'/g, '&#39;')}')">Sax / Beddel</button>`:'—'}</td>
     </tr>`;
   }).join('');
   $('studentAdminMsg').textContent='Liiska ardayda waa la cusboonaysiiyey.';
  }catch(e){$('studentAdminMsg').textContent='Liiska lama soo akhrin: '+e.message;}
 }
+async function editStudent(studentNumber, oldName, oldClass){
+ try{
+  if(!currentUser||currentUser.isAnonymous) throw new Error('Maamulka marka hore ha galo.');
+  const name=prompt('Geli magaca saxda ah ee ardayga:',oldName);
+  if(name===null) return;
+  const className=prompt('Geli fasalka ardayga:',oldClass);
+  if(className===null) return;
+  if(!name.trim()||!className.trim()) throw new Error('Magaca iyo fasalka madhnaan ma karaan.');
+  const r=await call('updateStudent')({studentNumber,name:name.trim(),className:className.trim()});
+  $('studentAdminMsg').textContent='Xogta waa la saxay: '+r.data.studentNumber+' — '+r.data.name;
+  await loadStudents();
+ }catch(e){$('studentAdminMsg').textContent='Sixitaanka wuu fashilmay: '+e.message;}
+}
+
 async function registerStudent(){
  try{
   if(!currentUser||currentUser.isAnonymous) throw new Error('Maamulka marka hore ha galo.');
