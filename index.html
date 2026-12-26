@@ -62,12 +62,55 @@ const FUNCTIONS_REGION = "us-central1";
 let questions=[],results=[],timerId=null,remaining=0,activeStudent=null,examCache=null;
 const $=id=>document.getElementById(id);
 const configured = true;
-let auth=null, functions=null, currentUser=null;
+let auth=null, currentUser=null;
+
 if(configured){
-  firebase.initializeApp(firebaseConfig); auth=firebase.auth(); functions=firebase.app().functions(FUNCTIONS_REGION);
-  auth.onAuthStateChanged(async user=>{currentUser=user;if($('authStatus'))$('authStatus').textContent=user?(user.isAnonymous?'Ardaygu si ammaan ah ayuu ugu xidhmay Firebase.':'Waxaa galay: '+(user.email||'Maamule')):'Ma jiro qof galay.';});
-}else{$('authStatus').textContent='Firebase config wali lama gelin. Raac README-ga ku jira xirmada.';}
-const call=name=>functions.httpsCallable(name);
+  firebase.initializeApp(firebaseConfig);
+  auth=firebase.auth();
+
+  auth.onAuthStateChanged(user=>{
+    currentUser=user;
+    if($('authStatus')){
+      $('authStatus').textContent=user
+        ? (user.isAnonymous
+          ? 'Ardaygu si ammaan ah ayuu ugu xidhmay Firebase.'
+          : 'Waxaa galay: '+(user.email||'Maamule'))
+        : 'Ma jiro qof galay.';
+    }
+  });
+}
+
+const WORKER_URL = "https://intifaac-exam.intifaacschools6.workers.dev";
+
+const call = name => async (data = {}) => {
+  const user = auth.currentUser;
+  if(!user) throw new Error('Marka hore gal Firebase.');
+
+  const token = await user.getIdToken();
+
+  const response = await fetch(`${WORKER_URL}/${name}`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`
+    },
+    body: JSON.stringify(data)
+  });
+
+  const result = await response.json();
+
+  if(!response.ok){
+    throw new Error(result.error || 'Codsiga wuu fashilmay.');
+  }
+
+  return {data: result.data ?? result};
+};
+
+async function ensureStudentAuth(){
+  if(!auth.currentUser){
+    await auth.signInAnonymously();
+  }
+}
 async function ensureStudentAuth(){if(!configured)throw new Error('Firebase config lama gelin.');if(!auth.currentUser)await auth.signInAnonymously();}
 async function adminLogin(){try{if(!configured)throw new Error('Marka hore geli Firebase config.');await auth.signInWithEmailAndPassword($('adminEmail').value.trim(),$('adminPassword').value);currentUser=auth.currentUser;$('authStatus').textContent='Maamulka si guul leh ayuu u galay.';loadExam();}catch(e){$('authStatus').textContent='Gelitaanka maamulka wuu fashilmay: '+e.message;}}
 async function adminLogout(){if(auth)await auth.signOut();$('authStatus').textContent='Waad ka baxday.';}
