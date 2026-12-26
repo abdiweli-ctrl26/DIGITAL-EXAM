@@ -10,7 +10,27 @@
 <div class="head"><h1>INTIFAAC PRIVATE SCHOOL</h1><div>Online Examination • War-Idaad, Somaliland</div><small>Aqoon baa mustaqbal lagu dhisaa</small></div>
 <div class="card tabs"><button onclick="show('admin')">Maamulka</button><button onclick="show('student')">Ardayga</button><button onclick="show('results')">Natiijooyinka</button></div>
 <section id="admin" class="card">
-<h2>Gelitaanka maamulka</h2>
+<hr>
+<h2>Diiwaangelinta Ardayda</h2>
+
+<label>Magaca ardayga</label>
+<input id="newStudentName" type="text" placeholder="Geli magaca ardayga">
+
+<label>Fasalka</label>
+<input id="newStudentClass" type="text" placeholder="Geli fasalka">
+
+<button type="button" onclick="registerStudent()">Kaydi Ardayga</button>
+
+<p id="registerMsg" class="muted"></p>
+
+<hr>
+<h3>Liiska Ardayda</h3>
+<button type="button" class="alt" onclick="loadStudents()">Soo bandhig ardayda</button>
+
+<div id="studentsList"></div>
+
+<hr>
+<h2>Diyaarinta imtixaanka</h2>
 <div class="row"><div><label>Email-ka maamulka</label><input id="adminEmail" type="email" placeholder="admin@example.com"></div><div><label>Password</label><input id="adminPassword" type="password" placeholder="Password-ka maamulka"></div></div>
 <button onclick="adminLogin()">Gal maamulka</button><button class="alt" onclick="adminLogout()">Ka bax</button><p id="authStatus" class="muted">Firebase lama habayn weli.</p>
 <hr><h2>Diyaarinta imtixaanka</h2>
@@ -265,6 +285,57 @@ toggleKind();renderQuestions();
 
   } catch(e) {
     $('reopenMsg').textContent = e.message;
+  }
+}
+  // DIIWAANGELINTA ARDAY CUSUB
+async function registerStudent(){
+  try {
+    const studentName = $('newStudentName').value.trim();
+    const studentClass = $('newStudentClass').value.trim();
+
+    if(!studentName || !studentClass){
+      throw new Error('Geli magaca ardayga iyo fasalka.');
+    }
+
+    $('registerMsg').textContent = 'Ardayga waa la kaydinayaa...';
+
+    const r = await call('registerStudent')({
+      studentName,
+      studentClass
+    });
+
+    $('registerMsg').textContent =
+      'Waa la kaydiyey! Lambarka ardayga: ' +
+      r.data.studentNumber;
+
+    $('newStudentName').value = '';
+    $('newStudentClass').value = '';
+
+    await loadStudents();
+
+  } catch(e) {
+    $('registerMsg').textContent = e.message;
+  }
+}
+
+// SOO BANDHIG LIISKA ARDAYDA
+async function loadStudents(){
+  try {
+    const r = await call('getStudents')({});
+
+    $('studentsList').innerHTML =
+      '<table><tr><th>Magaca</th><th>Lambarka</th><th>Fasalka</th></tr>' +
+      r.data.students.map(s =>
+        `<tr>
+          <td>${esc(s.student_name)}</td>
+          <td>${esc(s.student_number)}</td>
+          <td>${esc(s.student_class)}</td>
+        </tr>`
+      ).join('') +
+      '</table>';
+
+  } catch(e) {
+    $('studentsList').textContent = e.message;
   }
 }
 </script></body></html>
