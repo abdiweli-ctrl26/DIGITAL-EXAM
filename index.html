@@ -178,7 +178,7 @@ function renderQuestions(){
    let a=q.type==='mcq'?`${q.correct}. ${q.options?.[q.correct]||''}`:q.type==='written'?q.correctText:(q.correct==='run'?'Run':'Been');
    let typeLabel=q.type==='mcq'?'MCQ':q.type==='written'?'Written':'Run / Been';
    return `<div class="q"><b>${i+1}. ${esc(q.text)}</b><div class="muted">${typeLabel} • 10 dhibcood</div><div><b>Jawaabta saxda ah:</b> ${esc(a||'—')}</div><button class="danger" onclick="removeQ(${i})">Ka saar</button></div>`;
- }).join(''):'Weli su’aalo lama darin.';
+ }).join(''):'Weli su’aalo laguma darin.';
 }
 function removeQ(i){questions.splice(i,1);renderQuestions();}
 async function saveExam(){if(!currentUser||currentUser.isAnonymous){$('saveMsg').textContent='Maamulka marka hore ha galo.';return;}if(questions.length!==10){$('saveMsg').textContent='Waa in ay jiraan 10 su’aalood; hadda '+questions.length+'.';return;}try{await call('saveExam')({title:$('examTitle').value,code:$('examCode').value.trim(),subject:$('subject').value,duration:Number($('duration').value)||30,questions});$('saveMsg').textContent='Waa la kaydiyey Firebase: 10 su’aalood, 100 dhibcood.';}catch(e){$('saveMsg').textContent='Kaydinta Firebase way fashilantay: '+e.message;}}
