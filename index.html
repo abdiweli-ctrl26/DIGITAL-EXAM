@@ -77,7 +77,7 @@
 <div id="examArea" class="hidden"><h2 id="examHeading"></h2><p id="timer" class="bad"></p><div id="paper"></div><button onclick="submitExam()">Gudbi jawaabaha</button></div>
 <div id="finished" class="muted"></div>
 </section>
-<section id="results" class="card hidden"><h2>Natiijooyinka</h2><p id="resultStatus" class="muted">Riix Dib u cusboonaysii si loo akhriyo natiijooyinka kaydsan.</p><div id="resultList" class="muted"></div><button onclick="renderResults()">Dib u cusboonaysii natiijooyinka</button><button onclick="exportCSV()">Soo saar CSV</button><button class="alt" onclick="exportBackup()">Kaydi Backup JSON</button></section>
+<section id="results" class="card hidden"><h2>Natiijooyinka</h2><p id="resultStatus" class="muted">Riix Dib u cusboonaysii si loo akhriyo natiijooyinka kaydsan.</p><div id="resultList" class="muted"></div><button onclick="renderResults()">Dib u cusboonaysii natiijooyinka</button><button onclick="exportPDF()">Soo saar PDF</button><button class="alt" onclick="exportBackup()">Kaydi Backup JSON</button></section>
 </div>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -342,7 +342,7 @@ async function renderResults(){
    }).join(''):'Weli natiijo lama hayo.';
  }catch(e){$('resultStatus').textContent='Natiijooyinka lama akhrin: '+e.message;}
 }
-function exportCSV(){let rows=[['Name','Student Number','Class','Exam','Subject','Score','Max Score','Date'],...results.map(r=>[r.name,r.number,r.className,r.exam,r.subject,r.score,r.max,r.date])];let csv=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('\ufeff'+csv,'INTIFAAC_Exam_Results.csv','text/csv;charset=utf-8');}
+function exportPDF(){let rows=[['Name','Student Number','Class','Exam','Subject','Score','Max Score','Date'],...results.map(r=>[r.name,r.number,r.className,r.exam,r.subject,r.score,r.max,r.date])];let pdf=rows.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');download('\ufeff'+pdf,'INTIFAAC_Exam_Results.pdf','text/pdf;charset=utf-8');}
 function exportBackup(){download(JSON.stringify({results},null,2),'INTIFAAC_Exam_Results_Backup.json','application/json');}
 function download(data,name,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
